@@ -121,9 +121,10 @@ const MyProjects = () => {
           <p style={{ padding: '20px' }}>Nemate projekata.</p>
         )}
         {!loading && !error && projects.length > 0 && (
-          <ProjectList projects={projects} onSelectProject={handleSelectProject} />
+          <ProjectList projects={projects} onSelectProject={handleSelectProject} editingProjectId={editingProjectId}/>
         )}
       </div>
+      {/* Izmena za 4. tacku iznad*/}
 
       <div className="my-projects-right">
         {showForm && (

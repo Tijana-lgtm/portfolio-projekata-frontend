@@ -1,11 +1,20 @@
 import React from 'react';
 import './projects.scss';
 
-const ProjectList = ({ projects, onSelectProject }) => {
+{/* Izmena za 1. tacku */}
+const projectStatus = {
+  0: "U pripremi",
+  1: "U realizaciji",
+  2: "Kompletiran",
+  3: "Arhiviran",
+};
+
+const ProjectList = ({ projects, onSelectProject, editingProjectId }) => {
   return (
     <div className="project-list">
       {projects.map((project, index) => (
-        <div key={index} className="project-card">
+        <div key={index} className={project.id === editingProjectId ? "project-card editing" : "project-card"}>
+          {/* Izmena za 4. tacku iznad*/}
           <div className="project-card-header">
             <h3 className="project-name">{project.name}</h3>
             {onSelectProject && (
@@ -19,7 +28,8 @@ const ProjectList = ({ projects, onSelectProject }) => {
           </div>
           <p className="project-description">{project.description}</p>
           <div className="project-meta">
-            <span className="project-status">Status: {project.status}</span>
+            {/* Izmena za 1. tacku ispod*/}
+            <span className="project-status">Status: {projectStatus[project.status]}</span>
             <span>Započet: {new Date(project.startedAt).toLocaleDateString()}</span>
             {project.completedAt && (
               <span>Završen: {new Date(project.completedAt).toLocaleDateString()}</span>
