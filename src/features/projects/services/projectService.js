@@ -24,3 +24,18 @@ export const deleteProject = async (id) => {
   const response = await axiosConfig.delete(`/projects/${id}`);
   return response.data;
 };
+
+export const startProject = async (id) => {
+  const response = await axiosConfig.put (`/projects/${id}/start`);
+  return response.data;
+};
+
+export const completeProject = async (id) => {
+  const response = await axiosConfig.put (`/projects/${id}/complete`);
+  return response.data;
+};
+
+export const resetProject = async (id) => {
+  const response = await axiosConfig.put(`/projects/${id}/reset`);
+  return response.data;
+};

@@ -1,7 +1,9 @@
-import React from 'react';
-import './projects.scss';
+import React from "react";
+import "./projects.scss";
 
-{/* Izmena za 1. tacku */}
+{
+  /* Izmena za 1. tacku */
+}
 const projectStatus = {
   0: "U pripremi",
   1: "U realizaciji",
@@ -9,11 +11,25 @@ const projectStatus = {
   3: "Arhiviran",
 };
 
-const ProjectList = ({ projects, onSelectProject, editingProjectId }) => {
+const ProjectList = ({
+  projects,
+  onSelectProject,
+  editingProjectId,
+  onStart,
+  onComplete,
+  onReset
+}) => {
   return (
     <div className="project-list">
       {projects.map((project, index) => (
-        <div key={index} className={project.id === editingProjectId ? "project-card editing" : "project-card"}>
+        <div
+          key={index}
+          className={
+            project.id === editingProjectId
+              ? "project-card editing"
+              : "project-card"
+          }
+        >
           {/* Izmena za 4. tacku iznad*/}
           <div className="project-card-header">
             <h3 className="project-name">{project.name}</h3>
@@ -25,14 +41,46 @@ const ProjectList = ({ projects, onSelectProject, editingProjectId }) => {
                 Izmeni
               </button>
             )}
+            {onStart && project.status === 0 && (
+              <button
+                className="btn btn-success btn-sm"
+                onClick={() => onStart(project.id)}
+              >
+                Zapocni
+              </button>
+            )}
+
+            {onComplete && project.status === 1 && (
+              <button
+                className="btn btn-success btn-sm"
+                onClick={() => onComplete(project.id)}
+              >
+                Zakljuci
+              </button>
+            )}
+
+            {onReset && project.status === 2 && (
+              <button
+                className="btn btn-secondary btn-sm"
+                onClick={() => onReset(project.id)}
+              >
+                Vrati u pripremu
+              </button>
+            )}
           </div>
           <p className="project-description">{project.description}</p>
           <div className="project-meta">
             {/* Izmena za 1. tacku ispod*/}
-            <span className="project-status">Status: {projectStatus[project.status]}</span>
-            <span>Započet: {new Date(project.startedAt).toLocaleDateString()}</span>
+            <span className="project-status">
+              Status: {projectStatus[project.status]}
+            </span>
+            <span>
+              Započet: {new Date(project.startedAt).toLocaleDateString()}
+            </span>
             {project.completedAt && (
-              <span>Završen: {new Date(project.completedAt).toLocaleDateString()}</span>
+              <span>
+                Završen: {new Date(project.completedAt).toLocaleDateString()}
+              </span>
             )}
           </div>
         </div>

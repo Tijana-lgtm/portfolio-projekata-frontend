@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import UserContext from '../../UserContext';
-import { getMyProjects, createProject, updateProject, deleteProject } from './services/projectService';
+import { getMyProjects, createProject, updateProject, deleteProject, startProject, completeProject, resetProject } from './services/projectService';
 import ProjectList from './ProjectList';
 import './projects.scss';
 
@@ -105,6 +105,34 @@ const MyProjects = () => {
     }
   };
 
+  const handleStart = async (projectId) => {
+    try {
+      await startProject(projectId);
+      await fetchProjects();
+    }
+    catch (err) {
+      setError ('Greska pri zapocinjanju projekta.');
+    }
+  };
+
+  const handleComplete = async (projectId) => {
+    try {
+      await completeProject(projectId);
+      await fetchProjects();
+    } catch (err) {
+      setError ('Greska pri zakljucivanju projekta.');
+    }
+  };
+
+  const handleReset = async (projectId) => {
+    try {
+      await resetProject (projectId);
+      await fetchProjects();
+    } catch (err) {
+      setError ('Greska pri vracanju projekta u pripremu.');
+    }
+  };
+
   const showForm = isCreating || editingProjectId;
 
   return (
@@ -121,7 +149,10 @@ const MyProjects = () => {
           <p style={{ padding: '20px' }}>Nemate projekata.</p>
         )}
         {!loading && !error && projects.length > 0 && (
-          <ProjectList projects={projects} onSelectProject={handleSelectProject} editingProjectId={editingProjectId}/>
+          <ProjectList projects={projects} onSelectProject={handleSelectProject} editingProjectId={editingProjectId}
+          onStart={handleStart}
+          onComplete={handleComplete}
+          onReset={handleReset}/>
         )}
       </div>
       {/* Izmena za 4. tacku iznad*/}

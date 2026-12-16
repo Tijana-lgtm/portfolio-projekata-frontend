@@ -90,7 +90,12 @@ const UserList = () => {
           {error && <p className="error-message">{error}</p>}
           {!loading && !error && users.map((u, index) => (
             <div key={index} className={`user-row ${selectedUserId === u.id ? 'active' : ''}`}>
-              <span>{u.name} {u.surname}</span>
+              <span>
+                  {u.name} {u.surname}
+                  {'| Kompletirano: '}{u.completedCount}
+                  {'| U realizaciji: '} {u.inProgressCount}
+                  {'| Poslednji: '} {u.lastCompletedAt ? new Date (u.lastCompletedAt).toLocaleDateString () : '-'}
+              </span>
               <button className="btn btn-sm" onClick={() => handleShowProjects(u.id)}>
                 Projekti
               </button>
