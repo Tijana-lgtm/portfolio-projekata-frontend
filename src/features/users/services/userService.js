@@ -24,7 +24,10 @@ export const getUserProfile = async () => {
   return response.data;
 };
 
-export const getUsers = async (page, pageSize) => {
-  const response = await axiosConfig.get(`/users?page=${page}&pageSize=${pageSize}`);
+export const getUsers = async (page, pageSize, skillId) => {
+
+  let url = `/users?page=${page}&pageSize=${pageSize}`;
+  if (skillId) url +=`&skillId=${skillId}`;
+  const response = await axiosConfig.get(url);
   return response.data;
 };

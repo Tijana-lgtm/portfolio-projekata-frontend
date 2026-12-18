@@ -1,10 +1,20 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import UserContext from '../../UserContext';
-import { getMyProjects, createProject, updateProject, deleteProject, startProject, completeProject, resetProject } from './services/projectService';
-import ProjectList from './ProjectList';
-import './projects.scss';
+import React, { useState, useEffect, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import UserContext from "../../UserContext";
+import {
+  getMyProjects,
+  createProject,
+  updateProject,
+  deleteProject,
+  startProject,
+  completeProject,
+  resetProject,
+  addSkillToProject,
+} from "./services/projectService";
+import ProjectList from "./ProjectList";
+import "./projects.scss";
+import SkillModal from "./SkillModal";
 
 const MyProjects = () => {
   const { user } = useContext(UserContext);
@@ -12,18 +22,25 @@ const MyProjects = () => {
 
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState('');
+  const [formError, setFormError] = useState("");
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const [skillProjectId, setSkillProjectId] = useState(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm();
 
   useEffect(() => {
     if (!user) {
-      navigate('/login');
+      navigate("/login");
       return;
     }
     fetchProjects();
@@ -31,45 +48,47 @@ const MyProjects = () => {
 
   const fetchProjects = async () => {
     setLoading(true);
-    setError('');
+    setError("");
     try {
       const data = await getMyProjects();
       setProjects(data);
     } catch (err) {
-      setError('Greška pri učitavanju projekata.');
+      setError("Greška pri učitavanju projekata.");
     } finally {
       setLoading(false);
     }
   };
 
   const handleSelectProject = (projectId) => {
-    const project = projects.find(p => p.id === projectId);
+    const project = projects.find((p) => p.id === projectId);
     if (!project) return;
     setIsCreating(false);
     setEditingProjectId(projectId);
-    setFormError('');
+    setFormError("");
     reset({
       name: project.name,
       description: project.description,
-      startedAt: project.startedAt ? project.startedAt.substring(0, 16) : ''
+      startedAt: project.startedAt ? project.startedAt.substring(0, 16) : "",
     });
   };
 
   const handleNewProject = () => {
     setEditingProjectId(null);
     setIsCreating(true);
-    setFormError('');
-    reset({ name: '', description: '', startedAt: '' });
+    setFormError("");
+    reset({ name: "", description: "", startedAt: "" });
   };
 
   const onSubmit = async (data) => {
     setSaving(true);
-    setFormError('');
+    setFormError("");
     try {
       const dto = {
         name: data.name,
         description: data.description,
-        startedAt: data.startedAt ? new Date(data.startedAt).toISOString() : null
+        startedAt: data.startedAt
+          ? new Date(data.startedAt).toISOString()
+          : null,
       };
 
       if (isCreating) {
@@ -81,9 +100,9 @@ const MyProjects = () => {
       await fetchProjects();
       setEditingProjectId(null);
       setIsCreating(false);
-      reset({ name: '', description: '', startedAt: '' });
+      reset({ name: "", description: "", startedAt: "" });
     } catch (err) {
-      setFormError('Greška pri čuvanju projekta.');
+      setFormError("Greška pri čuvanju projekta.");
     } finally {
       setSaving(false);
     }
@@ -91,15 +110,15 @@ const MyProjects = () => {
 
   const handleDelete = async () => {
     setSaving(true);
-    setFormError('');
+    setFormError("");
     try {
       await deleteProject(editingProjectId);
       await fetchProjects();
       setEditingProjectId(null);
       setIsCreating(false);
-      reset({ name: '', description: '', startedAt: '' });
+      reset({ name: "", description: "", startedAt: "" });
     } catch (err) {
-      setFormError('Greška pri brisanju projekta.');
+      setFormError("Greška pri brisanju projekta.");
     } finally {
       setSaving(false);
     }
@@ -109,9 +128,8 @@ const MyProjects = () => {
     try {
       await startProject(projectId);
       await fetchProjects();
-    }
-    catch (err) {
-      setError ('Greska pri zapocinjanju projekta.');
+    } catch (err) {
+      setError("Greska pri zapocinjanju projekta.");
     }
   };
 
@@ -120,16 +138,26 @@ const MyProjects = () => {
       await completeProject(projectId);
       await fetchProjects();
     } catch (err) {
-      setError ('Greska pri zakljucivanju projekta.');
+      setError("Greska pri zakljucivanju projekta.");
     }
   };
 
   const handleReset = async (projectId) => {
     try {
-      await resetProject (projectId);
+      await resetProject(projectId);
       await fetchProjects();
     } catch (err) {
-      setError ('Greska pri vracanju projekta u pripremu.');
+      setError("Greska pri vracanju projekta u pripremu.");
+    }
+  };
+
+  const handleSaveSkill = async (dto) => {
+    try {
+      await addSkillToProject(skillProjectId, dto);
+      setSkillProjectId(null);
+      await fetchProjects();
+    } catch (err) {
+      setError("Greska pri dodavanju vestine.");
     }
   };
 
@@ -146,13 +174,18 @@ const MyProjects = () => {
         {loading && <p>Učitavanje...</p>}
         {error && <p className="error-message">{error}</p>}
         {!loading && !error && projects.length === 0 && (
-          <p style={{ padding: '20px' }}>Nemate projekata.</p>
+          <p style={{ padding: "20px" }}>Nemate projekata.</p>
         )}
         {!loading && !error && projects.length > 0 && (
-          <ProjectList projects={projects} onSelectProject={handleSelectProject} editingProjectId={editingProjectId}
-          onStart={handleStart}
-          onComplete={handleComplete}
-          onReset={handleReset}/>
+          <ProjectList
+            projects={projects}
+            onSelectProject={handleSelectProject}
+            editingProjectId={editingProjectId}
+            onStart={handleStart}
+            onComplete={handleComplete}
+            onReset={handleReset}
+            onAddSkill={setSkillProjectId}
+          />
         )}
       </div>
       {/* Izmena za 4. tacku iznad*/}
@@ -160,7 +193,7 @@ const MyProjects = () => {
       <div className="my-projects-right">
         {showForm && (
           <form onSubmit={handleSubmit(onSubmit)} className="project-form">
-            <h2>{isCreating ? 'Novi projekat' : 'Izmena projekta'}</h2>
+            <h2>{isCreating ? "Novi projekat" : "Izmena projekta"}</h2>
 
             {formError && <div className="error-message">{formError}</div>}
 
@@ -169,9 +202,11 @@ const MyProjects = () => {
               <input
                 type="text"
                 placeholder="Unesite naziv projekta"
-                {...register('name', { required: 'Naziv je obavezan' })}
+                {...register("name", { required: "Naziv je obavezan" })}
               />
-              {errors.name && <span className="error-message">{errors.name.message}</span>}
+              {errors.name && (
+                <span className="error-message">{errors.name.message}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -179,21 +214,22 @@ const MyProjects = () => {
               <textarea
                 placeholder="Unesite opis projekta"
                 rows={4}
-                {...register('description')}
+                {...register("description")}
               />
             </div>
 
             <div className="form-group">
               <label>Datum početka:</label>
-              <input
-                type="datetime-local"
-                {...register('startedAt')}
-              />
+              <input type="datetime-local" {...register("startedAt")} />
             </div>
 
             <div className="form-actions-row">
-              <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? 'Čuvanje...' : 'Sačuvaj'}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={saving}
+              >
+                {saving ? "Čuvanje..." : "Sačuvaj"}
               </button>
               {!isCreating && editingProjectId && (
                 <button
@@ -209,6 +245,12 @@ const MyProjects = () => {
           </form>
         )}
       </div>
+      {skillProjectId && (
+        <SkillModal
+          onSave={handleSaveSkill}
+          onClose={() => setSkillProjectId(null)}
+        />
+      )}
     </div>
   );
 };

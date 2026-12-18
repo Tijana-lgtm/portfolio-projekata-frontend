@@ -1,7 +1,10 @@
 import axiosConfig from '../../../core/axiosConfig';
 
-export const getProjectsByUser = async (userId) => {
-  const response = await axiosConfig.get(`/projects/users/${userId}`);
+export const getProjectsByUser = async (userId, skillId) => {
+
+  let url = `/projects/users/${userId}`;
+  if (skillId) url += `?skillId=${skillId}`;
+  const response = await axiosConfig.get (url);
   return response.data;
 };
 
@@ -39,3 +42,13 @@ export const resetProject = async (id) => {
   const response = await axiosConfig.put(`/projects/${id}/reset`);
   return response.data;
 };
+
+export const getSkills = async () => {
+  const response = await axiosConfig.get ('/skills');
+  return response.data;
+}
+
+export const addSkillToProject = async (projectId, dto) => {
+  const response = await axiosConfig.post (`/projects/${projectId}/skills`, dto);
+  return response.data;
+}

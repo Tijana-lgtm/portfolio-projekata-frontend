@@ -17,7 +17,8 @@ const ProjectList = ({
   editingProjectId,
   onStart,
   onComplete,
-  onReset
+  onReset,
+  onAddSkill,
 }) => {
   return (
     <div className="project-list">
@@ -67,8 +68,26 @@ const ProjectList = ({
                 Vrati u pripremu
               </button>
             )}
+
+            {onAddSkill && (project.status === 0 || project.status === 1) && (
+              <button
+                className="btn btn-success btn-sm"
+                onClick={() => onAddSkill(project.id)}
+              >
+                Dodaj vestinu
+              </button>
+            )}
           </div>
           <p className="project-description">{project.description}</p>
+          {project.skillNames && project.skillNames.length > 0 && (
+            <div className="project-skills">
+              {project.skillNames.map((name, i) => (
+                <span key={i} className="skill-tag">
+                  {name}
+                </span>
+              ))}
+            </div>
+          )}
           <div className="project-meta">
             {/* Izmena za 1. tacku ispod*/}
             <span className="project-status">

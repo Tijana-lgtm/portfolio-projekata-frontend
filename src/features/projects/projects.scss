@@ -35,6 +35,21 @@
       line-height: 1.4;
     }
 
+    .project-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+
+      .skill-tag {
+        background-color: #e7f1ff;
+        color: #0d6efd;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+      }
+    }
+
     .project-meta {
       display: flex;
       gap: 12px;
@@ -53,9 +68,8 @@
 
 //Izmena za 4. tacku ispod
 .project-card.editing {
-      background-color: #fff3cd;
-    }
-
+  background-color: #fff3cd;
+}
 
 // My Projects page layout
 .my-projects-wrapper {
@@ -131,5 +145,31 @@
       gap: 10px;
       margin-top: 20px;
     }
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  select,
+  textarea {
+    width: 100%;
+    padding: 8px;
   }
 }
